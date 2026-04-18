@@ -1,0 +1,245 @@
+-- CREATE DATABASE uni course manag sys db; 
+
+-- 1. Students Table --
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Email VARCHAR(100),
+    BirthDate DATE,
+    EnrollmentDate DATE
+);
+
+-- Students (15 records)
+INSERT INTO Students (StudentID, FirstName, LastName, Email, BirthDate, EnrollmentDate) VALUES
+(1, 'Rahul', 'Sharma', 'rahul.sharma@example.com', '2000-05-15', '2022-07-01'),
+(2, 'Priya', 'Patel', 'priya.patel@example.com', '1999-08-20', '2021-06-15'),
+(3, 'Aman', 'Verma', 'aman.verma@example.com', '2001-01-10', '2022-08-10'),
+(4, 'Sneha', 'Gupta', 'sneha.gupta@example.com', '2000-11-25', '2021-07-20'),
+(5, 'Karan', 'Desai', 'karan.desai@example.com', '1998-12-30', '2020-06-05'),
+(6, 'Neha', 'Rao', 'neha.rao@example.com', '2001-09-18', '2022-09-01'),
+(7, 'Arjun', 'Nair', 'arjun.nair@example.com', '1999-03-22', '2021-08-12'),
+(8, 'Ishita', 'Kapoor', 'ishita.kapoor@example.com', '2002-01-14', '2023-01-10'),
+(9, 'Vikram', 'Yadav', 'vikram.yadav@example.com', '2000-07-30', '2022-07-15'),
+(10, 'Riya', 'Sen', 'riya.sen@example.com', '2001-10-11', '2022-09-05'),
+(11, 'Sahil', 'Khan', 'sahil.khan@example.com', '2000-02-17', '2021-06-20'),
+(12, 'Meera', 'Pillai', 'meera.pillai@example.com', '1998-11-29', '2020-08-01'),
+(13, 'Dev', 'Joshi', 'dev.joshi@example.com', '1999-12-08', '2021-09-14'),
+(14, 'Pooja', 'Chopra', 'pooja.chopra@example.com', '2002-04-25', '2023-02-20'),
+(15, 'Rohit', 'Malik', 'rohit.malik@example.com', '2001-06-05', '2022-10-10');
+
+select * from  Students;
+
+-- 2. Courses Table --
+CREATE TABLE Courses (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(100),
+    DepartmentID INT,
+    Credits INT,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID)
+);
+
+-- Courses (15 records)
+INSERT INTO Courses (CourseID, CourseName, DepartmentID, Credits) VALUES
+(101, 'Introduction to SQL', 1, 3),
+(102, 'Data Structures', 2, 4),
+(103, 'Algorithms', 1, 4),
+(104, 'Linear Algebra', 3, 3),
+(105, 'Physics I', 4, 4),
+(106, 'Organic Chemistry', 5, 3),
+(107, 'Cell Biology', 6, 4),
+(108, 'Digital Electronics', 7, 3),
+(109, 'Thermodynamics', 8, 4),
+(110, 'Structural Engineering', 9, 3),
+(111, 'Circuit Theory', 10, 4),
+(112, 'Probability', 11, 3),
+(113, 'Microeconomics', 12, 3),
+(114, 'World History', 13, 2),
+(115, 'English Literature', 14, 3);
+
+select * from  Courses ;
+
+-- 3. Instructors Table
+
+CREATE TABLE Instructors (
+    InstructorID INT PRIMARY KEY AUTO_INCREMENT,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Email VARCHAR(100),
+    DepartmentID INT,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID)
+);
+
+-- Insert 15 records 
+INSERT INTO Instructors (FirstName, LastName, Email, DepartmentID) VALUES
+('Amit', 'Kumar', 'amit.kumar@example.com', 1),
+('Sneha', 'Mehta', 'sneha.mehta@example.com', 2),
+('Ravi', 'Joshi', 'ravi.joshi@example.com', 3),
+('Anita', 'Shah', 'anita.shah@example.com', 4),
+('Rajesh', 'Iyer', 'rajesh.iyer@example.com', 5),
+('Pooja', 'Bansal', 'pooja.bansal@example.com', 6),
+('Nikhil', 'Chauhan', 'nikhil.chauhan@example.com', 7),
+('Sunita', 'Mishra', 'sunita.mishra@example.com', 8),
+('Ashok', 'Reddy', 'ashok.reddy@example.com', 9),
+('Geeta', 'Nanda', 'geeta.nanda@example.com', 10),
+('Suresh', 'Menon', 'suresh.menon@example.com', 11),
+('Alka', 'Kapoor', 'alka.kapoor@example.com', 12),
+('Vivek', 'Deshmukh', 'vivek.deshmukh@example.com', 13),
+('Neeta', 'Singh', 'neeta.singh@example.com', 14),
+('Manoj', 'Patil', 'manoj.patil@example.com', 15);
+
+SELECT * FROM Instructors;
+
+-- 4. Enrollments Table -- 
+CREATE TABLE Enrollments (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE,
+    FOREIGN KEY (StudentID) REFERENCES Students(StudentID),
+    FOREIGN KEY (CourseID) REFERENCES Courses(CourseID)
+);
+
+-- Enrollments (15 records)
+INSERT INTO Enrollments (EnrollmentID, StudentID, CourseID, EnrollmentDate) VALUES
+(1, 1, 101, '2022-08-01'),
+(2, 2, 102, '2021-08-01'),
+(3, 3, 103, '2022-09-01'),
+(4, 4, 104, '2021-09-10'),
+(5, 5, 105, '2020-08-15'),
+(6, 6, 106, '2022-08-20'),
+(7, 7, 107, '2021-07-22'),
+(8, 8, 108, '2023-01-15'),
+(9, 9, 109, '2022-09-18'),
+(10, 10, 110, '2022-10-05'),
+(11, 11, 111, '2021-11-10'),
+(12, 12, 112, '2020-09-05'),
+(13, 13, 113, '2021-08-08'),
+(14, 14, 114, '2023-02-25'),
+(15, 15, 115, '2022-10-20');
+
+select * from Enrollments;
+
+-- 5. Departments Table -- 
+CREATE TABLE Departments (
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(100)
+);
+
+-- Departments (15 records)
+INSERT INTO Departments (DepartmentID, DepartmentName) VALUES
+(1, 'Computer Science'),
+(2, 'Information Technology'),
+(3, 'Mathematics'),
+(4, 'Physics'),
+(5, 'Chemistry'),
+(6, 'Biology'),
+(7, 'Electronics'),
+(8, 'Mechanical'),
+(9, 'Civil'),
+(10, 'Electrical'),
+(11, 'Statistics'),
+(12, 'Economics'),
+(13, 'History'),
+(14, 'English'),
+(15, 'Philosophy');
+
+select * from Departments;
+
+-- 1. CRUD (Students Example)
+INSERT INTO Students (StudentID, FirstName, LastName, Email, BirthDate, EnrollmentDate)
+VALUES (16, 'Aditi', 'Sharma', 'aditi.sharma@example.com', '2002-05-14', '2023-03-01');
+
+SELECT * FROM Students;
+
+UPDATE Students SET Email = 'aditi.s@example.com' WHERE StudentID = 16;
+
+DELETE FROM Students WHERE StudentID = 16;
+
+-- 2. Students enrolled after 2022
+SELECT * FROM Students WHERE YEAR(EnrollmentDate) > 2022;
+
+-- 3. Courses offered by Mathematics dept (limit 5)
+SELECT * 
+FROM Courses
+WHERE DepartmentID = (SELECT DepartmentID FROM Departments WHERE DepartmentName='Mathematics')
+LIMIT 5;
+
+-- 4. Courses with >5 students
+SELECT c.CourseName, COUNT(e.StudentID) AS TotalStudents
+FROM Enrollments e 
+JOIN Courses c ON e.CourseID=c.CourseID
+GROUP BY c.CourseName
+HAVING COUNT(e.StudentID) > 5;
+
+-- 5. Students in BOTH "SQL" and "Data Structures" ** output aave che pn data nathi batva taa** 
+SELECT s.StudentID, s.FirstName, s.LastName
+FROM Students s
+JOIN Enrollments e ON s.StudentID = e.StudentID
+JOIN Courses c ON e.CourseID = c.CourseID
+WHERE c.CourseName IN ('Introduction to SQL', 'Data Structures')
+GROUP BY s.StudentID, s.FirstName, s.LastName
+HAVING COUNT(DISTINCT c.CourseName) = 2;
+
+
+-- 6. Students in EITHER "SQL" or "Data Structures"
+SELECT DISTINCT s.StudentID, s.FirstName, s.LastName
+FROM Students s
+JOIN Enrollments e ON s.StudentID=e.StudentID
+JOIN Courses c ON e.CourseID=c.CourseID
+WHERE c.CourseName IN ('Introduction to SQL','Data Structures');
+
+-- 7. Average credits
+SELECT ROUND(AVG(Credits),2) AS AvgCredits FROM Courses;
+
+-- 8. Max salary in Computer Science
+SELECT MAX(i.Salary) AS MaxSalary
+FROM Instructors i
+JOIN Departments d ON i.DepartmentID=d.DepartmentID
+WHERE d.DepartmentName='Computer Science';
+
+-- 9. Students per department
+SELECT d.DepartmentName, COUNT(DISTINCT e.StudentID) AS TotalStudents
+FROM Enrollments e
+JOIN Courses c ON e.CourseID=c.CourseID
+JOIN Departments d ON c.DepartmentID=d.DepartmentID
+GROUP BY d.DepartmentName;
+
+-- 10. Students with their courses (INNER JOIN)
+SELECT s.FirstName, s.LastName, c.CourseName
+FROM Students s
+JOIN Enrollments e ON s.StudentID=e.StudentID
+JOIN Courses c ON e.CourseID=c.CourseID;
+
+-- 11. All students + their courses (LEFT JOIN)
+SELECT s.FirstName, s.LastName, COALESCE(c.CourseName,'Not Enrolled') AS Course
+FROM Students s
+LEFT JOIN Enrollments e ON s.StudentID=e.StudentID
+LEFT JOIN Courses c ON e.CourseID=c.CourseID;
+
+-- 12. Students in courses with >10 enrollments
+SELECT DISTINCT s.StudentID, s.FirstName, s.LastName
+FROM Students s
+JOIN Enrollments e ON s.StudentID=e.StudentID
+WHERE e.CourseID IN (
+  SELECT CourseID FROM Enrollments GROUP BY CourseID HAVING COUNT(StudentID)>10
+);
+
+-- 13. Enrollment year
+SELECT StudentID, FirstName, LastName, YEAR(EnrollmentDate) AS EnrollYear
+FROM Students;
+
+-- 14. Instructor full name
+SELECT CONCAT(FirstName,' ',LastName) AS FullName FROM Instructors;
+
+-- 15. Running total enrollments
+SELECT e.EnrollmentID, e.StudentID, e.CourseID,
+       ROW_NUMBER() OVER (ORDER BY e.EnrollmentID) AS RowNum,
+       COUNT(*) OVER (ORDER BY e.EnrollmentID) AS RunningTotal
+FROM Enrollments e;
+
+-- 16. Senior / Junior based on enrollment gap >4 years
+SELECT StudentID, FirstName, LastName,
+       CASE WHEN TIMESTAMPDIFF(YEAR, EnrollmentDate, CURDATE()) > 4 
+            THEN 'Senior' ELSE 'Junior' END AS Status
+FROM Students;

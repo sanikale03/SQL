@@ -1,0 +1,155 @@
+CREATE database sani_data_transformerdb;
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- Customers -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+CREATE TABLE Customers (
+   CustomerID INT PRIMARY KEY ,
+   FirstName VARCHAR(50),
+   LastName VARCHAR(50),
+   Email VARCHAR(100)
+);
+
+INSERT INTO Customers (FirstName, LastName, Email) VALUES
+('John', 'Smith', '  john.smith@email.com '),
+('Alice', 'Johnson', 'alice.j@email.com'),
+('Robert', 'Brown', 'robert.b@email.com'),
+('Maria', 'Garcia', 'maria.g@email.com'),
+('David', 'Miller', 'david.m@email.com');
+
+select * from Customers;
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- Employees1 -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+CREATE TABLE Employees1 (
+   EmployeeID INT PRIMARY KEY AUTO_INCREMENT,
+   FirstName VARCHAR(50),
+   LastName VARCHAR(50),
+   Salary DECIMAL(20,5)
+);
+
+INSERT INTO Employees1 (FirstName, LastName, Salary) VALUES
+('Emma', 'Taylor', 90000),
+('Liam', 'Wilson', 45000),
+('Olivia', 'Moore', 30000),
+('Noah', 'Anderson', 75000),
+('Sophia', 'Thomas', 60000);
+
+select * from Employees1;
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- Orders -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+CREATE TABLE Orders (
+   OrderID INT PRIMARY KEY AUTO_INCREMENT,
+   CustomerID INT,
+   OrderDate DATE,
+   TotalAmount DECIMAL(10,2),
+   FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
+);
+
+INSERT INTO Orders (CustomerID, OrderDate, TotalAmount) VALUES
+(1, '2025-08-01', 1200),
+(2, '2025-08-05', 800),
+(3, '2025-08-10', 300),
+(1, '2025-08-15', 600),
+(4, '2025-09-01', 2000),
+(5, '2025-09-10', 450);
+
+select * from Orders;
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- Queries -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+
+-- (1) Innner join --
+SELECT o.OrderID, o.OrderDate, c.CustomerID, c.FirstName, c.LastName
+FROM Orders o
+INNER JOIN Customers c ON o.CustomerID = c.CustomerID;
+
+-- (2) Left join --
+SELECT c.CustomerID, c.FirstName, c.LastName, o.OrderID, o.TotalAmount
+FROM Customers c
+LEFT JOIN Orders o ON c.CustomerID = o.CustomerID;
+
+-- (3) Right join --
+SELECT c.CustomerID, c.FirstName, c.LastName, o.OrderID, o.TotalAmount
+FROM Customers c
+RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;
+
+-- (4) Full Outer join --
+SELECT c.CustomerID, c.FirstName, c.LastName, o.OrderID, o.TotalAmount
+FROM Customers c
+LEFT JOIN Orders o ON c.CustomerID = o.CustomerID
+UNION
+SELECT c.CustomerID, c.FirstName, c.LastName, o.OrderID, o.TotalAmount
+FROM Customers c
+RIGHT JOIN Orders o ON c.CustomerID = o.CustomerID;
+
+-- (5) Subquery – Customers with orders > average --
+SELECT CustomerID, FirstName, LastName
+FROM Customers
+WHERE CustomerID IN (
+   SELECT CustomerID
+   FROM Orders
+   GROUP BY CustomerID
+   HAVING SUM(TotalAmount) > (SELECT AVG(TotalAmount) FROM Orders)
+);
+
+-- (6) Subquery – Employees with salary > average --
+SELECT EmployeeID, FirstName, LastName, Salary
+FROM Employees1
+WHERE Salary > (SELECT AVG(Salary) FROM Employees1);
+
+-- (7) Extract Year & Month from OrderDate --
+SELECT OrderID, YEAR(OrderDate) AS OrderYear, MONTH(OrderDate) AS OrderMonth
+FROM Orders;
+
+-- (8) Difference in days between two dates --
+SELECT OrderID, DATEDIFF(CURDATE(), OrderDate) AS DaysDifference
+FROM Orders;
+
+-- (9) Format OrderDate --
+SELECT OrderID, DATE_FORMAT(OrderDate, '%d-%b-%Y') AS FormattedDate
+FROM Orders;
+ 
+-- (10)String \& Data Manipulation Queries --
+SELECT CONCAT(FirstName, ' ', LastName) AS FullName
+FROM Customers;
+
+-- (11) Replace part of a string --
+SELECT REPLACE(FirstName, 'John', 'Jonathan') AS UpdatedName
+FROM Customers;
+
+-- (12) Convert case --
+SELECT UPPER(FirstName) AS UpperFirstName, LOWER(LastName) AS LowerLastName
+FROM Customers;
+
+-- (13) Trim extra spaces from Email --
+SELECT TRIM(Email) AS CleanEmail
+FROM Customers;
+
+-- (14) Running Total of Orders --
+ SELECT OrderID, TotalAmount,
+ SUM(TotalAmount) OVER (ORDER BY OrderID) AS RunningTotal
+FROM Orders;
+
+-- (15) Rank orders by TotalAmount --
+SELECT OrderID, TotalAmount,
+RANK() OVER (ORDER BY TotalAmount DESC) AS OrderRank
+FROM Orders;
+
+-- (16) Assign Discount --
+SELECT OrderID, TotalAmount,
+ CASE WHEN TotalAmount > 1000 THEN '10% Off'
+      WHEN TotalAmount > 500 THEN '5% Off'ELSE 'No Discount'END AS Discount
+FROM Orders;
+
+-- (17) Categorize Employee Salaries --
+SELECT EmployeeID, FirstName, LastName, Salary,
+  CASE WHEN Salary >= 80000 THEN 'High'
+  WHEN Salary >= 40000 THEN 'Medium'ELSE 'Low'END AS SalaryCategory
+FROM Employees1;
+
+
+
+
+
+
+
+
+
+

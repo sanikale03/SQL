@@ -1,0 +1,349 @@
+-- ===============================
+-- E-Commerce Order Management DB
+-- ===============================
+
+-- Drop tables if they exist
+DROP TABLE IF EXISTS Shipping, Payments, Order_Items, Orders, Customers, Products, Categories;
+
+-- 1. Categories
+CREATE TABLE Categories (
+    category_id INT PRIMARY KEY AUTO_INCREMENT,
+    category_name VARCHAR(100) NOT NULL
+);
+
+-- 2. Products
+CREATE TABLE Products (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    category_id INT,
+    price DECIMAL(10,2) NOT NULL,
+    stock_quantity INT NOT NULL,
+    added_date DATE NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES Categories(category_id)
+);
+
+-- 3. Customers
+CREATE TABLE Customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone_number VARCHAR(20),
+    address TEXT,
+    registration_date DATE NOT NULL
+);
+
+-- 4. Orders
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    order_date DATE NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    status ENUM('Pending','Shipped','Delivered','Cancelled') DEFAULT 'Pending',
+    FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+
+-- 5. Order_Items
+CREATE TABLE Order_Items (
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    product_id INT,
+    quantity INT NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES Products(product_id)
+);
+
+-- 6. Payments
+CREATE TABLE Payments (
+    payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    payment_date DATE NOT NULL,
+    payment_method ENUM('Credit Card','PayPal','UPI') NOT NULL,
+    payment_status ENUM('Paid','Pending','Failed') DEFAULT 'Pending',
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+);
+
+-- 7. Shipping
+CREATE TABLE Shipping (
+    shipping_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    shipping_date DATE,
+    delivery_date DATE,
+    shipping_status ENUM('Dispatched','In Transit','Delivered') DEFAULT 'Dispatched',
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+);
+
+-- ===============================
+-- Insert Sample Data (10 Records Each)
+-- ===============================
+
+-- Categories
+INSERT INTO Categories (category_name) VALUES
+('Electronics'), ('Clothing'), ('Books'), ('Home Appliances'), ('Toys'),
+('Sports'), ('Beauty'), ('Furniture'), ('Groceries'), ('Automobile');
+
+-- Products
+INSERT INTO Products (name, category_id, price, stock_quantity, added_date) VALUES
+('Smartphone', 1, 15000.00, 50, CURDATE()),
+('Laptop', 1, 55000.00, 30, CURDATE()),
+('Headphones', 1, 2000.00, 80, CURDATE()),
+('T-Shirt', 2, 499.00, 100, CURDATE()),
+('Jeans', 2, 999.00, 70, CURDATE()),
+('Novel - Fiction', 3, 299.00, 40, CURDATE()),
+('Microwave', 4, 7000.00, 20, CURDATE()),
+('Cricket Bat', 6, 1500.00, 25, CURDATE()),
+('Lipstick', 7, 299.00, 60, CURDATE()),
+('Office Chair', 8, 4000.00, 15, CURDATE());
+
+-- Customers
+INSERT INTO Customers (name, email, phone_number, address, registration_date) VALUES
+('Riya Sharma','riya@gmail.com','9876543210','Mumbai, India',CURDATE()),
+('Amit Patel','amit@gmail.com','9898989898','Delhi, India',CURDATE()),
+('Sneha Verma','sneha@gmail.com','9123456789','Pune, India',CURDATE()),
+('Raj Malhotra','raj@gmail.com','9765432100','Bangalore, India',CURDATE()),
+('Pooja Nair','pooja@gmail.com','9345678901','Chennai, India',CURDATE()),
+('Arjun Singh','arjun@gmail.com','9988776655','Kolkata, India',CURDATE()),
+('Neha Gupta','neha@gmail.com','9876123456','Hyderabad, India',CURDATE()),
+('Rohit Yadav','rohit@gmail.com','9812345678','Ahmedabad, India',CURDATE()),
+('Divya Mehta','divya@gmail.com','9321654789','Jaipur, India',CURDATE()),
+('Karan Joshi','karan@gmail.com','9877771234','Lucknow, India',CURDATE());
+
+-- Orders
+INSERT INTO Orders (customer_id, order_date, total_amount, status) VALUES
+(1, CURDATE(), 15499.00, 'Pending'),
+(2, CURDATE(), 55000.00, 'Shipped'),
+(3, CURDATE(), 999.00, 'Delivered'),
+(4, CURDATE(), 299.00, 'Cancelled'),
+(5, CURDATE(), 1700.00, 'Delivered'),
+(6, CURDATE(), 1500.00, 'Pending'),
+(7, CURDATE(), 4500.00, 'Shipped'),
+(8, CURDATE(), 2000.00, 'Pending'),
+(9, CURDATE(), 12000.00, 'Delivered'),
+(10, CURDATE(), 4000.00, 'Shipped');
+
+-- Order_Items
+INSERT INTO Order_Items (order_id, product_id, quantity, subtotal) VALUES
+(1, 1, 1, 15000.00),
+(1, 4, 1, 499.00),
+(2, 2, 1, 55000.00),
+(3, 5, 1, 999.00),
+(4, 6, 1, 299.00),
+(5, 8, 1, 1500.00),
+(5, 9, 1, 200.00),
+(6, 8, 1, 1500.00),
+(7, 10, 1, 4000.00),
+(8, 3, 1, 2000.00);
+
+-- Payments
+INSERT INTO Payments (order_id, payment_date, payment_method, payment_status) VALUES
+(1, CURDATE(), 'UPI', 'Paid'),
+(2, CURDATE(), 'Credit Card', 'Paid'),
+(3, CURDATE(), 'UPI', 'Paid'),
+(4, CURDATE(), 'PayPal', 'Failed'),
+(5, CURDATE(), 'Credit Card', 'Paid'),
+(6, CURDATE(), 'UPI', 'Pending'),
+(7, CURDATE(), 'Credit Card', 'Paid'),
+(8, CURDATE(), 'PayPal', 'Pending'),
+(9, CURDATE(), 'UPI', 'Paid'),
+(10, CURDATE(), 'Credit Card', 'Paid');
+
+-- Shipping
+INSERT INTO Shipping (order_id, shipping_date, delivery_date, shipping_status) VALUES
+(1, CURDATE(), NULL, 'Dispatched'),
+(2, CURDATE(), CURDATE() + INTERVAL 2 DAY, 'In Transit'),
+(3, CURDATE() - INTERVAL 2 DAY, CURDATE(), 'Delivered'),
+(4, NULL, NULL, 'Dispatched'),
+(5, CURDATE(), CURDATE() + INTERVAL 3 DAY, 'In Transit'),
+(6, CURDATE(), NULL, 'Dispatched'),
+(7, CURDATE(), CURDATE() + INTERVAL 4 DAY, 'In Transit'),
+(8, CURDATE(), NULL, 'Dispatched'),
+(9, CURDATE() - INTERVAL 5 DAY, CURDATE(), 'Delivered'),
+(10, CURDATE(), CURDATE() + INTERVAL 1 DAY, 'In Transit');
+
+
+-- ============================================
+--   E-COMMERCE DATABASE SQL PRACTICE QUERIES
+-- ============================================
+
+-- 1. CRUD OPERATIONS
+-- Insert Records
+INSERT INTO Products (name, category_id, price, stock_quantity, added_date)
+VALUES ('Smartwatch', 1, 7000.00, 25, CURDATE());
+
+INSERT INTO Customers (name, email, phone_number, address, registration_date)
+VALUES ('Meera Iyer', 'meera@gmail.com', '9876500011', 'Chennai, India', CURDATE());
+
+INSERT INTO Orders (customer_id, order_date, total_amount, status)
+VALUES (1, CURDATE(), 15000.00, 'Pending');
+
+-- Update Stock after Order
+UPDATE Products
+SET stock_quantity = stock_quantity - 2
+WHERE product_id = 1;
+
+-- Delete Cancelled Orders older than 30 days
+DELETE FROM Orders
+WHERE status = 'Cancelled'
+  AND order_date < CURDATE() - INTERVAL 30 DAY;
+
+
+-- 2. SQL CLAUSES (WHERE, HAVING, LIMIT)
+SELECT * FROM Orders
+WHERE order_date >= CURDATE() - INTERVAL 6 MONTH;
+
+SELECT * FROM Products
+ORDER BY price DESC
+LIMIT 5;
+
+SELECT customer_id, COUNT(order_id) AS total_orders
+FROM Orders
+GROUP BY customer_id
+HAVING COUNT(order_id) > 3;
+
+
+-- 3. SQL OPERATORS (AND, OR, NOT)
+SELECT o.order_id, o.status, p.payment_status
+FROM Orders o
+JOIN Payments p ON o.order_id = p.order_id
+WHERE o.status = 'Pending' AND p.payment_status = 'Paid';
+
+SELECT * FROM Products
+WHERE stock_quantity > 0;
+
+SELECT c.name, SUM(o.total_amount) AS spent
+FROM Customers c
+LEFT JOIN Orders o ON c.customer_id = o.customer_id
+WHERE YEAR(c.registration_date) > 2022 OR SUM(o.total_amount) > 10000
+GROUP BY c.customer_id;
+
+
+-- 4. SORTING & GROUPING
+SELECT * FROM Products ORDER BY price DESC;
+
+SELECT customer_id, COUNT(order_id) AS total_orders
+FROM Orders
+GROUP BY customer_id;
+
+SELECT c.category_name, SUM(oi.subtotal) AS revenue
+FROM Order_Items oi
+JOIN Products p ON oi.product_id = p.product_id
+JOIN Categories c ON p.category_id = c.category_id
+GROUP BY c.category_name;
+
+
+-- 5. AGGREGATE FUNCTIONS
+SELECT SUM(total_amount) AS total_revenue FROM Orders;
+
+SELECT p.name, SUM(oi.quantity) AS sold
+FROM Order_Items oi
+JOIN Products p ON oi.product_id = p.product_id
+GROUP BY p.name
+ORDER BY sold DESC
+LIMIT 1;
+
+SELECT AVG(total_amount) AS avg_order_value FROM Orders;
+
+
+-- 6. PRIMARY & FOREIGN KEYS (Assumed created in schema)
+
+
+-- 7. JOINS
+SELECT p.name, c.category_name
+FROM Products p
+INNER JOIN Categories c ON p.category_id = c.category_id;
+
+SELECT o.order_id, o.status, c.name, c.email
+FROM Orders o
+LEFT JOIN Customers c ON o.customer_id = c.customer_id;
+
+SELECT o.order_id, o.status
+FROM Orders o
+RIGHT JOIN Shipping s ON o.order_id = s.order_id
+WHERE s.shipping_id IS NULL;
+
+SELECT c.name
+FROM Customers c
+LEFT JOIN Orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;
+
+
+-- 8. SUBQUERIES
+SELECT * FROM Orders
+WHERE customer_id IN (
+    SELECT customer_id FROM Customers
+    WHERE registration_date > '2022-12-31'
+);
+
+SELECT name FROM Customers
+WHERE customer_id = (
+    SELECT customer_id FROM Orders
+    GROUP BY customer_id
+    ORDER BY SUM(total_amount) DESC
+    LIMIT 1
+);
+
+SELECT * FROM Products
+WHERE product_id NOT IN (
+    SELECT product_id FROM Order_Items
+);
+
+
+-- 9. DATE & TIME FUNCTIONS
+SELECT MONTH(order_date) AS month, COUNT(order_id) AS total_orders
+FROM Orders
+GROUP BY MONTH(order_date);
+
+SELECT order_id, DATEDIFF(delivery_date, shipping_date) AS delivery_days
+FROM Shipping;
+
+SELECT order_id, DATE_FORMAT(order_date, '%d-%m-%Y') AS formatted_date
+FROM Orders;
+
+
+-- 10. STRING FUNCTIONS
+SELECT UPPER(name) FROM Products;
+
+SELECT TRIM(name) FROM Customers;
+
+SELECT COALESCE(email, 'Not Provided') FROM Customers;
+
+
+-- 11. WINDOW FUNCTIONS
+SELECT c.name, SUM(o.total_amount) AS spent,
+       RANK() OVER (ORDER BY SUM(o.total_amount) DESC) AS rank_pos
+FROM Customers c
+JOIN Orders o ON c.customer_id = o.customer_id
+GROUP BY c.name;
+
+SELECT MONTH(order_date) AS month,
+       SUM(total_amount) AS revenue,
+       SUM(SUM(total_amount)) OVER (ORDER BY MONTH(order_date)) AS cumulative_revenue
+FROM Orders
+GROUP BY MONTH(order_date);
+
+SELECT order_id, order_date,
+       COUNT(*) OVER (ORDER BY order_date) AS running_total
+FROM Orders;
+
+
+-- 12. CASE EXPRESSIONS
+SELECT c.name, SUM(o.total_amount) AS spent,
+       CASE
+         WHEN SUM(o.total_amount) > 50000 THEN 'Gold'
+         WHEN SUM(o.total_amount) BETWEEN 20000 AND 50000 THEN 'Silver'
+         ELSE 'Bronze'
+       END AS Loyalty_Status
+FROM Customers c
+LEFT JOIN Orders o ON c.customer_id = o.customer_id
+GROUP BY c.name;
+
+SELECT p.name, SUM(oi.quantity) AS sold,
+       CASE
+         WHEN SUM(oi.quantity) > 500 THEN 'Best Seller'
+         WHEN SUM(oi.quantity) BETWEEN 200 AND 500 THEN 'Popular'
+         ELSE 'Regular'
+       END AS Category
+FROM Products p
+LEFT JOIN Order_Items oi ON p.product_id = oi.product_id
+GROUP BY p.name;
+
